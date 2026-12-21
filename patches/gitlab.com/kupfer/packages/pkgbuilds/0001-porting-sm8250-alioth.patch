@@ -548,13 +548,23 @@ index 0000000..aac6768
 +done
 \ No newline at end of file
 diff --git a/linux/sm8250/extra_config b/linux/sm8250/extra_config
-new file mode 120000
-index 0000000..e216b1b
+new file mode 100644
+index 0000000..9c20c7d
 --- /dev/null
 +++ b/linux/sm8250/extra_config
-@@ -0,0 +1 @@
-+../../common/linux/extra_config
-\ No newline at end of file
+@@ -0,0 +1,12 @@
++CONFIG_CMDLINE_FORCE=n
++
++CONFIG_USB_ETH=n
++CONFIG_USB_CONFIGFS_MASS_STORAGE=y
++
++CONFIG_MODULE_COMPRESS=y
++CONFIG_MODULE_COMPRESS_ZSTD=y
++
++CONFIG_BLK_DEV_DM_BUILTIN=y
++CONFIG_BLK_DEV_DM=y
++
++CONFIG_DEVFREQ_THERMAL=y
 diff --git a/linux/sm8250/linux.install b/linux/sm8250/linux.install
 new file mode 120000
 index 0000000..addbece
