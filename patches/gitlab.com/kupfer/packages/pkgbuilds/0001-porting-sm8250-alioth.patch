@@ -326,7 +326,7 @@ index 0000000..aac6768
 +source=(
 +    "linux-${_commit}.tar.gz::${url}/-/archive/${_commit}/linux-${_commit}.tar.gz"
 +    "sm8250.config::https://github.com/nasaarmas/pmaports-alioth/raw/${_config_commit}/linux-postmarketos-qcom-sm8250-alioth/config-postmarketos-qcom-sm8250-alioth.aarch64"
-+    "0001-Added-POCO-F3-dts-panel-and-touchscreen-drivers.patch::https://raw.githubusercontent.com/Vae555/kupfer-alioth-builds/refs/heads/main/patches/gitlab.postmarketos.org/soc/qualcomm-sm8250/linux/0001-Added-POCO-F3-dts-panel-and-touchscreen-drivers.patch"
++    "0001-Added-POCO-F3-dts-panel-and-touchscreen-drivers.patch::https://raw.githubusercontent.com/jambokill/kupfer-alioth-builds/refs/heads/main/patches/gitlab.postmarketos.org/soc/qualcomm-sm8250/linux/0001-Added-POCO-F3-dts-panel-and-touchscreen-drivers.patch"
 +    60-linux.hook
 +    90-linux.hook
 +    extra_config

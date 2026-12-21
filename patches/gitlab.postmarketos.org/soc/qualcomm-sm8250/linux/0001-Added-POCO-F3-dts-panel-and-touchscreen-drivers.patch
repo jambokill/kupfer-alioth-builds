@@ -1687,7 +1687,7 @@ index 0000000000000..014c8c351099e
 +		.vsync_start = 2400 + 4,
 +		.vsync_end = 2400 + 4 + 4,
 +		.vtotal = 2400 + 4 + 4 + 8,
-+		.type = DRM_MODE_TYPE_DRIVER | DRM_MODE_TYPE_PREFERRED,
++		.type = DRM_MODE_TYPE_DRIVER,
 +	},
 +	{
 +		.clock = (1080 + 16 + 8 + 8) * (2400 + 300 + 16 + 280) * 90 / 1000,
@@ -1701,8 +1701,8 @@ index 0000000000000..014c8c351099e
 +		.vtotal = 2400 + 300 + 16 + 280,
 +		.type = DRM_MODE_TYPE_DRIVER,
 +	},
-+// 60hz mode causes screen flickering
-+#if 0
++// 60hz mode: enabled for 60hz-only aftermarket panels (stock panel flickers at 60hz)
++#if 1
 +	{
 +		.clock = (1080 + 16 + 8 + 8) * (2400 + 600 + 32 + 560) * 60 / 1000,
 +		.hdisplay = 1080,
@@ -1713,7 +1713,7 @@ index 0000000000000..014c8c351099e
 +		.vsync_start = 2400 + 600,
 +		.vsync_end = 2400 + 600 + 32,
 +		.vtotal = 2400 + 600 + 32 + 560,
-+		.type = DRM_MODE_TYPE_DRIVER,
++		.type = DRM_MODE_TYPE_DRIVER | DRM_MODE_TYPE_PREFERRED,
 +	},
 +#endif
 +};

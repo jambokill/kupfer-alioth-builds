@@ -3,6 +3,9 @@ name: Build Kupfer Image
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04-arm
@@ -55,41 +58,6 @@ jobs:
           source venv/bin/activate
           kupferbootstrap image build
 
-      - name: Checkout Prebuilt Repository
-        uses: actions/checkout@v4
-        with:
-          repository: Vae555/ArchlinuxArm-Prebuilts
-          ref: main
-          token: ${{ secrets.PREBUILTS_TOKEN }}
-          path: prebuilts
-
-      - name: Publish Packages
-        run: |
-          DEST="$GITHUB_WORKSPACE/prebuilts/aarch64"
-          LINUX="/home/runner/.cache/kupfer/packages/aarch64/linux"
-          DEVICE="/home/runner/.cache/kupfer/packages/aarch64/device"
-          FIRMWARE="/home/runner/.cache/kupfer/packages/aarch64/firmware"
-          rm -f "$DEST"/linux-sm8250*.pkg.tar.*
-          rm -f "$DEST"/device-sm8250-xiaomi-alioth*.pkg.tar.*
-          rm -f "$DEST"/firmware-sm8250-xiaomi-alioth*.pkg.tar.*
-          cp "$LINUX"/linux-sm8250*.pkg.tar.* "$DEST"/
-          cp "$DEVICE"/device-sm8250-xiaomi-alioth*.pkg.tar.* "$DEST"/
-          cp "$FIRMWARE"/firmware-sm8250-xiaomi-alioth*.pkg.tar.* "$DEST"/
-          sudo apt-get update && sudo apt-get install -y pacman-package-manager libarchive-tools
-          cd "$DEST"
-          repo-add vae555.db.tar.gz *.pkg.tar.*
-          cp -L vae555.db vae555.db.tmp
-          mv -f vae555.db.tmp vae555.db
-          cp -L vae555.files vae555.files.tmp
-          mv -f vae555.files.tmp vae555.files
-          cd "$GITHUB_WORKSPACE/prebuilts"
-          git config commit.gpgsign false
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add aarch64
-          git commit -m "Update SM8250 packages" || true
-          git push origin main
-
       - name: Extract aboot
         run: |
           cd kupferbootstrap
@@ -112,6 +80,12 @@ jobs:
             xz -T0 -9 -k "$img"
           done
 
+      - name: Upload kernel package
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-sm8250
+          path: /home/runner/.cache/kupfer/packages/aarch64/linux/linux-sm8250-*.pkg.tar.*
+
       - name: Create Release Tag
         id: tag
         run: |
@@ -123,3 +97,4 @@ jobs:
           tag_name: ${{ steps.tag.outputs.tag }}
           files: |
             /home/runner/.cache/kupfer/images/*.xz
+            /home/runner/.cache/kupfer/packages/aarch64/linux/linux-sm8250-*.pkg.tar.*
