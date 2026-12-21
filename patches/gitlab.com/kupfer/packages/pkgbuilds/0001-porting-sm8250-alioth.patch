@@ -65,7 +65,7 @@ new file mode 100644
 index 0000000..6cb6454
 --- /dev/null
 +++ b/device/device-sm8250-xiaomi-alioth/PKGBUILD
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,98 @@
 +_mode=cross
 +_nodeps=true
 +pkgname=device-sm8250-xiaomi-alioth
@@ -109,8 +109,12 @@ index 0000000..6cb6454
 +    autologin.conf
 +    machine-info
 +    xiaomi-alioth.conf
++    kscreenlockerrc
++    powerdevilrc
 +)
 +sha256sums=(
++    SKIP
++    SKIP
 +    SKIP
 +    SKIP
 +    SKIP
@@ -148,6 +152,8 @@ index 0000000..6cb6454
 +    install -Dm644 "$srcdir"/autologin.conf "$pkgdir"/etc/plasmalogin.conf.d/autologin.conf
 +    install -Dm644 "$srcdir"/xiaomi-alioth.conf "$pkgdir"/etc/kupfer/mkinitcpio.conf.d/xiaomi-alioth.conf
 +    install -Dm644 "$srcdir"/machine-info "$pkgdir"/etc/machine-info
++    install -Dm644 "$srcdir"/kscreenlockerrc "$pkgdir"/etc/xdg/kscreenlockerrc
++    install -Dm644 "$srcdir"/powerdevilrc "$pkgdir"/etc/xdg/powerdevilrc
 +
 +    cp "$srcdir"/deviceinfo "$srcdir"/deviceinfo_
 +    sed -i 's/deviceinfo_kernel_cmdline=""/deviceinfo_kernel_cmdline="net.ifnames=0"/' "$srcdir/deviceinfo_"
@@ -158,6 +164,38 @@ index 0000000..6cb6454
 +EOF
 +    install -Dm644 "$srcdir"/deviceinfo_ "$pkgdir"/etc/kupfer/deviceinfo
 +}
+diff --git a/device/device-sm8250-xiaomi-alioth/kscreenlockerrc b/device/device-sm8250-xiaomi-alioth/kscreenlockerrc
+new file mode 100644
+index 0000000..0000000
+--- /dev/null
++++ b/device/device-sm8250-xiaomi-alioth/kscreenlockerrc
+@@ -0,0 +1,3 @@
++[Daemon]
++Autolock=false
++LockOnResume=false
+diff --git a/device/device-sm8250-xiaomi-alioth/powerdevilrc b/device/device-sm8250-xiaomi-alioth/powerdevilrc
+new file mode 100644
+index 0000000..0000000
+--- /dev/null
++++ b/device/device-sm8250-xiaomi-alioth/powerdevilrc
+@@ -0,0 +1,17 @@
++[AC][Display]
++LockBeforeTurnOffDisplay=false
++
++[AC][SuspendAndShutdown]
++PowerButtonAction=128
++
++[Battery][Display]
++LockBeforeTurnOffDisplay=false
++
++[Battery][SuspendAndShutdown]
++PowerButtonAction=128
++
++[LowBattery][Display]
++LockBeforeTurnOffDisplay=false
++
++[LowBattery][SuspendAndShutdown]
++PowerButtonAction=128
 diff --git a/device/device-sm8250-xiaomi-alioth/autologin.conf b/device/device-sm8250-xiaomi-alioth/autologin.conf
 new file mode 100644
 index 0000000..9fdd959
