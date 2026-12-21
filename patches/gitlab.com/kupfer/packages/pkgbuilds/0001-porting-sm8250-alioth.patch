@@ -166,7 +166,6 @@ index 0000000..6cb6454
 +}
 diff --git a/device/device-sm8250-xiaomi-alioth/kscreenlockerrc b/device/device-sm8250-xiaomi-alioth/kscreenlockerrc
 new file mode 100644
-index 0000000..0000000
 --- /dev/null
 +++ b/device/device-sm8250-xiaomi-alioth/kscreenlockerrc
 @@ -0,0 +1,3 @@
@@ -175,7 +174,6 @@ index 0000000..0000000
 +LockOnResume=false
 diff --git a/device/device-sm8250-xiaomi-alioth/powerdevilrc b/device/device-sm8250-xiaomi-alioth/powerdevilrc
 new file mode 100644
-index 0000000..0000000
 --- /dev/null
 +++ b/device/device-sm8250-xiaomi-alioth/powerdevilrc
 @@ -0,0 +1,17 @@
