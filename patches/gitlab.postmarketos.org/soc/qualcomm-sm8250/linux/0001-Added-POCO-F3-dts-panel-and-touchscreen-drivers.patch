@@ -1485,10 +1485,10 @@ index 058bdd4ee7a45..022ff7d0785e7 100644
  obj-$(CONFIG_DRM_PANEL_SAMSUNG_DB7430) += panel-samsung-db7430.o
 diff --git a/drivers/gpu/drm/panel/panel-samsung-ams667xx01.c b/drivers/gpu/drm/panel/panel-samsung-ams667xx01.c
 new file mode 100644
-index 0000000000000..014c8c351099e
+index 0000000000000..2a774375cd33c
 --- /dev/null
 +++ b/drivers/gpu/drm/panel/panel-samsung-ams667xx01.c
-@@ -0,0 +1,522 @@
+@@ -0,0 +1,551 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +// Copyright (c) 2025 Vitalii Skorkin <nikroksm@mail.ru>
 +
@@ -1515,6 +1515,8 @@ index 0000000000000..014c8c351099e
 +	const struct panel_desc *desc;
 +	struct regulator_bulk_data supplies[2];
 +	struct gpio_desc *reset_gpio;
++	bool initialized;
++	bool asleep;
 +};
 +
 +struct panel_desc {
@@ -1554,16 +1556,19 @@ index 0000000000000..014c8c351099e
 +	struct drm_crtc_state *crtc_state;
 +	int i;
 +
-+	/* Return the default (first) mode if no info available yet */
-+	if (!connector->state || !connector->state->crtc)
-+		return 0;
++	if (connector->state && connector->state->crtc) {
++		crtc_state = connector->state->crtc->state;
 +
-+	crtc_state = connector->state->crtc->state;
++		for (i = 0; i < ctx->desc->num_modes; i++) {
++			if (drm_mode_match(&crtc_state->mode,
++					   &ctx->desc->modes[i],
++					   DRM_MODE_MATCH_TIMINGS | DRM_MODE_MATCH_CLOCK))
++				return i;
++		}
++	}
 +
 +	for (i = 0; i < ctx->desc->num_modes; i++) {
-+		if (drm_mode_match(&crtc_state->mode,
-+				   &ctx->desc->modes[i],
-+				   DRM_MODE_MATCH_TIMINGS | DRM_MODE_MATCH_CLOCK))
++		if (ctx->desc->modes[i].type & DRM_MODE_TYPE_PREFERRED)
 +			return i;
 +	}
 +
@@ -1755,6 +1760,9 @@ index 0000000000000..014c8c351099e
 +	struct drm_dsc_picture_parameter_set pps;
 +	int ret;
 +
++	if (ctx->initialized)
++		return 0;
++
 +	ret = regulator_bulk_enable(ARRAY_SIZE(ctx->supplies), ctx->supplies);
 +	if (ret < 0) {
 +		dev_err(dev, "Failed to enable regulators: %d\n", ret);
@@ -1787,6 +1795,7 @@ index 0000000000000..014c8c351099e
 +
 +	msleep(28);
 +
++	ctx->initialized = true;
 +	return 0;
 +}
 +
@@ -1797,6 +1806,26 @@ index 0000000000000..014c8c351099e
 +	struct mipi_dsi_device *dsi = ctx->dsi;
 +	struct device *dev = &dsi->dev;
 +	int ret;
++
++	if (ctx->asleep) {
++		struct mipi_dsi_multi_context dsi_ctx = { .dsi = dsi };
++		int cur_mode = ams667xx01_get_current_mode(ctx);
++		int cur_vrefresh = drm_mode_vrefresh(&ctx->desc->modes[cur_mode]);
++
++		mipi_dsi_dcs_exit_sleep_mode_multi(&dsi_ctx);
++		mipi_dsi_msleep(&dsi_ctx, 120);
++		mipi_dsi_dcs_set_display_on_multi(&dsi_ctx);
++		if (cur_vrefresh == 120 || cur_vrefresh == 90)
++			mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x60, 0x10);
++		else
++			mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x60, 0x00);
++
++		if (dsi_ctx.accum_err < 0)
++			return dsi_ctx.accum_err;
++
++		ctx->asleep = false;
++		return 0;
++	}
 +
 +	ret = mipi_dsi_dcs_set_display_on(dsi);
 +	if (ret < 0) {
@@ -1840,17 +1869,17 @@ index 0000000000000..014c8c351099e
 +		dev_err(panel->dev, "failed to enter sleep mode: %d\n", ret);
 +
 +	msleep(120);
++	ctx->asleep = true;
 +
 +	return ret;
 +}
 +
 +static int ams667xx01_unprepare(struct drm_panel *panel)
 +{
-+	struct ams667xx01 *ctx = to_ams667xx01(panel);
-+
-+	gpiod_set_value_cansleep(ctx->reset_gpio, 1);
-+	regulator_bulk_disable(ARRAY_SIZE(ctx->supplies), ctx->supplies);
-+
++	/*
++	 * Power-cycling and re-initializing this panel corrupts the image
++	 * until reboot, so keep it powered and resume from sleep mode.
++	 */
 +	return 0;
 +}
 +
