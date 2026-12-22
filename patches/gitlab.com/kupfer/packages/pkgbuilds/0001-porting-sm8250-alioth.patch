@@ -176,24 +176,27 @@ diff --git a/device/device-sm8250-xiaomi-alioth/powerdevilrc b/device/device-sm8
 new file mode 100644
 --- /dev/null
 +++ b/device/device-sm8250-xiaomi-alioth/powerdevilrc
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,20 @@
 +[AC][Display]
 +LockBeforeTurnOffDisplay=false
 +
 +[AC][SuspendAndShutdown]
 +PowerButtonAction=128
++AutoSuspendAction=0
 +
 +[Battery][Display]
 +LockBeforeTurnOffDisplay=false
 +
 +[Battery][SuspendAndShutdown]
 +PowerButtonAction=128
++AutoSuspendAction=0
 +
 +[LowBattery][Display]
 +LockBeforeTurnOffDisplay=false
 +
 +[LowBattery][SuspendAndShutdown]
 +PowerButtonAction=128
++AutoSuspendAction=0
 diff --git a/device/device-sm8250-xiaomi-alioth/autologin.conf b/device/device-sm8250-xiaomi-alioth/autologin.conf
 new file mode 100644
 index 0000000..9fdd959
@@ -280,12 +283,12 @@ index 0000000..3db8075
 +_mode=cross
 +pkgname=firmware-sm8250-xiaomi-alioth
 +pkgver=0.1
-+pkgrel=0
++pkgrel=1
 +_arches=specific
 +arch=(aarch64)
 +license=(custom:Proprietary)
 +options=(!strip)
-+_commit=95dfcdf6b154c00af3e093db82015cda90f4299a
++_commit=5963d96e235b821c3bec3c9fb3ff1ac942a3bbdd
 +source=(
 +    "https://github.com/N1kroks/firmware-xiaomi-alioth/archive/${_commit}.tar.gz"
 +)
@@ -340,7 +343,7 @@ index 0000000..aac6768
 +_kernelname=sm8250
 +pkgbase="linux-$_kernelname"
 +_desc="Mainline kernel fork for SM8250"
-+pkgver=7.2.0dev
++pkgver=7.3.0dev
 +pkgrel=0
 +_arches=specific
 +arch=(aarch64)
@@ -357,7 +360,7 @@ index 0000000..aac6768
 +    python
 +)
 +options=(!strip)
-+_commit=71f4068cb254730bcf334cde9bdd6ca183e4fcd0
++_commit=d984cb33081aba3bdbc88404b7899bad1b863d2b
 +_config_commit="fef537b30e81c05cd226ca6b13ca3c888c361240"
 +source=(
 +    "linux-${_commit}.tar.gz::${url}/-/archive/${_commit}/linux-${_commit}.tar.gz"
